@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e1019">
+  <meta name="description" content="Cinematic Atlas by Dr. Josh ‘JT’ Thomas. Watch original, code-built films and explore the worlds behind them.">
+  <meta property="og:title" content="Cinematic Atlas by Dr. JT">
+  <meta property="og:description" content="Original films and moving artwork by Dr. Josh ‘JT’ Thomas.">
+  <meta property="og:image" content="https://josh236061.github.io/dr-jt-cinematic-atlas/media/aurora-passage.webp">
+  <title>Cinematic Atlas by Dr. JT</title>
+  <link rel="icon" href="media/favicon.png" type="image/png">
+  <link rel="preload" href="fonts/cormorant-regular.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="gallery.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#collection">Skip to collection</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#top" aria-label="Cinematic Atlas home">
+        <span class="compass" aria-hidden="true"></span>
+        <span>Cinematic Atlas <small>by Dr. JT</small></span>
+      </a>
+      <nav aria-label="Main">
+        <a href="#collection">Collection</a>
+        <a href="#about">About</a>
+      </nav>
+      <a class="repository" href="https://github.com/Josh236061/dr-jt-cinematic-atlas">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <img id="hero-cover" class="hero-picture" src="media/aurora-passage.webp" alt="" width="1280" height="720" fetchpriority="high">
+      <div class="shell hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow" id="hero-kicker">3D short film <span></span> 24 seconds</p>
+          <h1 id="hero-title">The Aurora <em>Passage</em></h1>
+          <p id="hero-summary" class="hero-summary">A lone sailcraft threads sunset islands and a jade channel before the northern lights spill across the sea.</p>
+          <div class="hero-actions">
+            <a id="hero-watch" class="watch" data-work="the-aurora-passage" href="media/The-Aurora-Passage.mp4"><span class="play-mark" aria-hidden="true"></span> Watch the film</a>
+            <a class="quiet-link" href="#collection">Browse collection <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="collection shell" id="collection" aria-labelledby="collection-title">
+      <div class="section-head">
+        <h2 id="collection-title">The collection</h2>
+        <div class="filters" aria-label="Filter artworks" id="filters" hidden></div>
+      </div>
+      <p id="gallery-status" class="sr-only" role="status"></p>
+      <div class="work-grid" id="works">
+        <article class="work">
+          <a class="work-link" data-work="the-aurora-passage" href="media/The-Aurora-Passage.mp4">
+            <div class="work-media">
+              <img src="media/passage-film.webp" width="1280" height="720" alt="An orange-sailed craft beneath stars and green northern lights" loading="lazy">
+              <span class="corner-action" aria-hidden="true">▶</span>
+            </div>
+            <div class="work-line"><h3>The Aurora Passage</h3><span>3D film · 0:24</span></div>
+          </a>
+        </article>
+        <article class="work">
+          <a class="work-link" data-work="ember-coast" href="media/ember-coast.webp">
+            <div class="work-media">
+              <img src="media/ember-coast.webp" width="1280" height="720" alt="Peach sunlight reflects in deep blue water between violet islands" loading="lazy">
+              <span class="corner-action" aria-hidden="true">↗</span>
+            </div>
+            <div class="work-line"><h3>Ember Coast</h3><span>Film still</span></div>
+          </a>
+        </article>
+        <article class="work">
+          <a class="work-link" data-work="jade-narrows" href="media/jade-narrows.webp">
+            <div class="work-media">
+              <img src="media/jade-narrows.webp" width="1280" height="720" alt="A sailcraft passes between steep green cliffs on turquoise water" loading="lazy">
+              <span class="corner-action" aria-hidden="true">↗</span>
+            </div>
+            <div class="work-line"><h3>Jade Narrows</h3><span>Film still</span></div>
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <section class="about" id="about" aria-labelledby="about-title">
+      <div class="shell about-inner">
+        <h2 id="about-title">About the Atlas</h2>
+        <div>
+          <p>Cinematic Atlas collects code-built films, motion photographs, animations, and dynamic graphics under the signature of Dr. Josh ‘JT’ Thomas.</p>
+          <p><em>The Aurora Passage</em> pairs a virtual camera and procedural 3D terrain with a score for felt piano and bowed tones.</p>
+          <a class="quiet-link" href="https://github.com/Josh236061/dr-jt-cinematic-atlas">Explore the production code <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell footer-inner">
+      <a class="brand" href="#top"><span class="compass" aria-hidden="true"></span><span>Cinematic Atlas</span></a>
+      <p>© 2026 Dr. Josh ‘JT’ Thomas</p>
+      <a class="quiet-link" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+
+  <dialog id="viewer" aria-labelledby="viewer-title">
+    <div class="viewer-head"><h2 id="viewer-title"></h2><button id="close-viewer" class="close" type="button" aria-label="Close artwork">×</button></div>
+    <div id="viewer-media"></div>
+    <div class="viewer-details">
+      <p id="viewer-summary"></p>
+      <div id="chapters" class="chapters" aria-label="Jump to a scene" hidden></div>
+      <a id="open-original" class="quiet-link">Open media <span aria-hidden="true">↗</span></a>
+    </div>
+  </dialog>
+</body>
+</html>
