@@ -60,3 +60,56 @@ jobs:
           git add docs/media/The-Aurora-Passage.mp4
           git commit -m 'Add the signed Aurora Passage film to Cinematic Atlas'
           git push origin HEAD:main
+
+  verify-gallery:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify the gallery and browser playback
+        run: |
+          python3 -m venv "$RUNNER_TEMP/atlas-check"
+          atlas_python="$RUNNER_TEMP/atlas-check/bin/python"
+          "$atlas_python" -m pip install playwright
+          if ! command -v google-chrome >/dev/null; then
+            "$atlas_python" -m playwright install --with-deps chromium
+          fi
+          "$atlas_python" - <<'PY'
+          from functools import partial
+          from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+          import shutil
+          from threading import Thread
+
+          from playwright.sync_api import expect, sync_playwright
+
+          handler = partial(SimpleHTTPRequestHandler, directory='docs')
+          with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server:
+              Thread(target=server.serve_forever, daemon=True).start()
+              url = f'http://127.0.0.1:{server.server_port}/'
+              with sync_playwright() as playwright:
+                  chrome = shutil.which('google-chrome')
+                  browser = playwright.chromium.launch(executable_path=chrome)
+                  page = browser.new_page(viewport={'width': 1440, 'height': 900})
+                  page.goto(url)
+                  page.get_by_role('button', name='Film stills').click()
+                  expect(page.get_by_role('link', name='Jade Narrows')).to_be_visible()
+                  page.get_by_role('link', name='Jade Narrows').click()
+                  page.wait_for_function("document.querySelector('dialog img')?.naturalWidth === 1280")
+                  page.keyboard.press('Escape')
+                  expect(page.get_by_role('dialog')).not_to_be_visible()
+                  page.goto(url + '#work/the-aurora-passage')
+                  page.get_by_role('button', name='Northern Lights').click()
+                  page.wait_for_function("document.querySelector('video')?.currentTime > 15.15")
+                  assert page.locator('video').evaluate('(video) => video.duration') == 24
+                  mobile = browser.new_page(viewport={'width': 390, 'height': 844},
+                                            is_mobile=True, has_touch=True)
+                  mobile.goto(url)
+                  assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                  expect(mobile.get_by_role('heading', name='The collection')).to_be_visible()
+                  browser.close()
+          PY

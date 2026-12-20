@@ -1,12 +1,16 @@
 # Cinematic Atlas
 
-[Visit the gallery](https://josh236061.github.io/dr-jt-cinematic-atlas/) to watch original, code-built films and browse moving artwork credited to Dr. Josh ‘JT’ Thomas.
+Original, code-built films and moving artwork credited to Dr. Josh ‘JT’ Thomas.
 
 ## The Aurora Passage
 
 The first release is a 24-second 3D film. A sailcraft crosses Ember Coast, Jade Narrows and an aurora-lit sea. The program generates its terrain, sailcraft, water, skies, camera paths and instrumental score. The finished video and stills carry the signature `Dr. Josh ‘JT’ Thomas` on the bottom right.
 
-The browser gallery lives in `docs/`. GitHub Pages publishes that directory from `main`. To view the site and its catalog locally, run this command and open [localhost:8000](http://localhost:8000).
+[Watch or download the premiere](docs/media/The-Aurora-Passage.mp4).
+
+![A sailcraft crosses a violet sea under ribbons of green aurora.](docs/media/aurora-passage.webp)
+
+The browser gallery lives in `docs/`. Its [GitHub Pages settings](../../settings/pages) use `main` and `/docs` as the publishing source. To view the site and its catalog locally, run this command and open [localhost:8000](http://localhost:8000).
 
 ```bash
 python3 -m http.server 8000 --directory docs

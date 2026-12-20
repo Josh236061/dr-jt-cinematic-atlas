@@ -63,7 +63,7 @@ nav { display: flex; gap: 34px; color: var(--muted); font-size: 14px; }
 nav a:hover, .quiet-link:hover { color: var(--gold); }
 
 .hero { position: relative; isolation: isolate; min-height: clamp(520px, 49vw, 700px); display: grid; align-items: center; overflow: hidden; background: #100f1d; }
-.hero-picture { position: absolute; z-index: -2; inset: 0 0 auto auto; width: 82%; height: 100%; object-fit: cover; object-position: center 78%; }
+.hero-picture { position: absolute; z-index: -2; inset: 0 0 auto auto; width: 82%; height: 100%; object-fit: cover; object-position: right bottom; }
 .hero::after {
   content: ""; position: absolute; z-index: -1; inset: 0;
   background: linear-gradient(90deg, #100f1d 8%, rgba(16, 15, 29, .97) 19%, rgba(16, 15, 29, .72) 37%, rgba(16, 15, 29, .10) 69%, transparent 93%),
