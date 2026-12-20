@@ -1,7 +1,51 @@
 {
   "version": 1,
-  "featured": "the-aurora-passage",
+  "featured": "prism-tide",
   "works": [
+    {
+      "id": "prism-tide",
+      "release": 2,
+      "date": "2026-12-20",
+      "category": "film",
+      "mode": "video",
+      "label": "5D/6D-inspired short film",
+      "title": "Prism Tide",
+      "heroTitle": "Prism",
+      "heroEmphasis": "Tide",
+      "summary": "A camera glides over a glassy sea and through a chain of crystal arches as dusk gives way to a sweep of rainbow light.",
+      "alt": "Crystal arches and floating prisms over violet water beneath rainbow bands and a setting sun",
+      "src": "media/Prism-Tide.mp4",
+      "thumbnail": "media/prism-tide.webp",
+      "cover": "media/prism-tide-cover.webp",
+      "captions": "media/prism-tide.vtt",
+      "experience": "experiences/prism-tide/index.html",
+      "width": 1280,
+      "height": 720,
+      "seconds": 26,
+      "credit": "Dr. Josh ‘JT’ Thomas",
+      "chapters": [
+        {
+          "title": "Glasswater",
+          "second": 0
+        },
+        {
+          "title": "The First Arch",
+          "second": 6
+        },
+        {
+          "title": "Blue Hour",
+          "second": 12
+        },
+        {
+          "title": "Prism Tide",
+          "second": 18
+        },
+        {
+          "title": "Beyond the Gate",
+          "second": 22
+        }
+      ]
+    },
     {
       "id": "the-aurora-passage",
       "release": 1,
@@ -23,9 +67,18 @@
       "seconds": 24,
       "credit": "Dr. Josh ‘JT’ Thomas",
       "chapters": [
-        { "title": "Ember Coast", "second": 0 },
-        { "title": "Jade Narrows", "second": 7.5 },
-        { "title": "Northern Lights", "second": 15 }
+        {
+          "title": "Ember Coast",
+          "second": 0
+        },
+        {
+          "title": "Jade Narrows",
+          "second": 7.5
+        },
+        {
+          "title": "Northern Lights",
+          "second": 15
+        }
       ]
     },
     {
