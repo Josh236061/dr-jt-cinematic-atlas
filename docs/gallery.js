@@ -221,7 +221,10 @@ window.addEventListener("hashchange", syncViewer);
 
 async function start() {
   try {
-    const response = await fetch("catalog.json");
+    const catalogUrl = new URL("catalog.json", document.baseURI);
+    const featureInPage = document.querySelector("#hero-watch").dataset.work;
+    if (featureInPage) catalogUrl.searchParams.set("featured", featureInPage);
+    const response = await fetch(catalogUrl, { cache: "no-cache" });
     if (!response.ok) return;
     const catalog = await response.json();
     works = catalog.works.filter(playable);
