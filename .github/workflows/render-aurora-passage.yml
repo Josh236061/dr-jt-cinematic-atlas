@@ -1,0 +1,62 @@
+name: Render The Aurora Passage
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/render-aurora-passage.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aurora-passage-render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check whether the gallery has a film
+        id: film
+        run: |
+          if test -s docs/media/The-Aurora-Passage.mp4; then
+            echo 'needed=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'needed=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install the headless renderer and fonts
+        if: steps.film.outputs.needed == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core fonts-urw-base35 libegl1 libegl-mesa0 libgl1-mesa-dri libgles2
+          python3 -m venv "$RUNNER_TEMP/atlas-python"
+          "$RUNNER_TEMP/atlas-python/bin/pip" install numpy Pillow fonttools
+      - name: Render and decode the signed film
+        if: steps.film.outputs.needed == 'true'
+        run: |
+          atlas_python="$RUNNER_TEMP/atlas-python/bin/python"
+          export ATLAS_TITLE_FONT="$RUNNER_TEMP/Atlas-Title.ttf"
+          "$atlas_python" - <<'PY'
+          import os
+          from fontTools.ttLib import TTFont
+
+          font = TTFont('docs/fonts/cormorant-regular.woff')
+          font.flavor = None
+          font.save(os.environ['ATLAS_TITLE_FONT'])
+          PY
+          export LP_NUM_THREADS=3
+          "$atlas_python" production/aurora-passage/render.py "$RUNNER_TEMP/aurora-passage"
+          cp "$RUNNER_TEMP/aurora-passage/The-Aurora-Passage.mp4" docs/media/
+          ffmpeg -v error -i docs/media/The-Aurora-Passage.mp4 -f null -
+      - name: Add the verified film to the gallery
+        if: steps.film.outputs.needed == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/media/The-Aurora-Passage.mp4
+          git commit -m 'Add the signed Aurora Passage film to Cinematic Atlas'
+          git push origin HEAD:main
