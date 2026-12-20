@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Prism Tide, a Cinematic Atlas short by Dr. Josh ‘JT’ Thomas, with optional chapter-synced light and touch effects.">
+  <title>Prism Tide | Cinematic Atlas</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --night: #10121c;
+      --paper: #faf2e6;
+      --muted: #c9c4d2;
+      --subtle: #aea8bd;
+      --line: #3f3b51;
+      --veil: #1c1d2c;
+      --prism: #edc9a9;
+      --focus: #8de5e7;
+      font-family: system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      min-width: 16rem;
+      margin: 0;
+      overflow-x: clip;
+      background: radial-gradient(ellipse at 52% 0%, #292237, transparent 36rem), var(--night);
+      color: var(--paper);
+    }
+
+    a { color: inherit; }
+
+    button, input { font: inherit; }
+
+    [hidden] { display: none !important; }
+
+    :focus-visible {
+      outline: .15rem solid var(--focus);
+      outline-offset: .25rem;
+    }
+
+    .wrap {
+      width: min(100% - 3.5rem, 72rem);
+      margin-inline: auto;
+    }
+
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-block: 1.45rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: .8rem;
+      min-height: 2.75rem;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .back span { color: var(--prism); font-size: 1.2rem; }
+
+    .edition {
+      color: var(--subtle);
+      font-size: .75rem;
+      letter-spacing: .1em;
+      text-align: right;
+      text-transform: uppercase;
+    }
+
+    .intro {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 1.3rem;
+      padding-block: 2.1rem 1.5rem;
+    }
+
+    h1 {
+      margin: 0;
+      font: normal clamp(3.6rem, 9vw, 7rem)/.84 Georgia, serif;
+      letter-spacing: -.07em;
+    }
+
+    .intro p {
+      max-width: 25ch;
+      margin: 0;
+      color: var(--muted);
+      font-size: .95rem;
+      line-height: 1.5;
+      text-align: right;
+    }
+
+    .stage {
+      --glow: #e6a68c;
+      --drift: 0%;
+      --lift: 0%;
+      position: relative;
+      isolation: isolate;
+      width: min(100%, calc(73vh * 1.777778));
+      margin-inline: auto;
+    }
+
+    .light {
+      position: absolute;
+      z-index: -1;
+      inset: -14% -7%;
+      pointer-events: none;
+      background-color: var(--glow);
+      mask-image: radial-gradient(ellipse closest-side, #000 61%, transparent 100%);
+      opacity: 0;
+      transform: translate(var(--drift), var(--lift));
+      transition: opacity .65s ease, background-color 1.1s ease, transform 1.75s ease-out;
+    }
+
+    .stage[data-light="on"] .light { opacity: .52; }
+
+    video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 73vh;
+      border: 1px solid #6c6079;
+      border-radius: .6rem;
+      background: #080910;
+      box-shadow: 0 1.5rem 4.5rem #09081072;
+      object-fit: contain;
+      transition: border-color 1.1s ease, box-shadow 1.1s ease;
+    }
+
+    .stage[data-light="on"] video {
+      border-color: color-mix(in srgb, var(--glow) 67%, #6c6079);
+      box-shadow: 0 0 2.6rem color-mix(in srgb, var(--glow) 38%, transparent);
+    }
+
+    .screen-error { color: var(--muted); line-height: 1.5; }
+
+    .controls {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(14rem, 1.85fr);
+      gap: clamp(1.5rem, 5vw, 4rem);
+      padding-block: 1.7rem 2.3rem;
+    }
+
+    h2 {
+      margin: 0 0 .65rem;
+      color: var(--prism);
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: 1.25rem;
+      row-gap: .1rem;
+    }
+
+    .option {
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      min-height: 2.75rem;
+      cursor: pointer;
+      font-size: .875rem;
+    }
+
+    .option:has(input:disabled) { color: var(--subtle); cursor: default; }
+
+    .option input {
+      appearance: none;
+      display: grid;
+      place-items: center start;
+      width: 2.45rem;
+      height: 1.35rem;
+      margin: 0;
+      padding: .13rem;
+      border: 1px solid #92899f;
+      border-radius: 1rem;
+      background: var(--night);
+      color: var(--paper);
+      cursor: inherit;
+    }
+
+    .option input::before {
+      width: .9rem;
+      height: .9rem;
+      border-radius: 100%;
+      background: currentColor;
+      content: "";
+    }
+
+    .option input:checked {
+      border-color: var(--focus);
+      background: #10353d;
+      color: var(--focus);
+      place-items: center end;
+    }
+
+    .option input:disabled { opacity: .55; }
+
+    .note {
+      margin: .4rem 0 0;
+      color: var(--subtle);
+      font-size: .82rem;
+      line-height: 1.45;
+    }
+
+    .chapters {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: .48rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .chapter {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 3.8rem;
+      padding: .52rem .43rem;
+      border: 1px solid var(--line);
+      border-radius: .35rem;
+      background: transparent;
+      color: var(--paper);
+      cursor: pointer;
+      font-size: .81rem;
+      line-height: 1.3;
+      text-align: left;
+    }
+
+    .chapter time {
+      display: block;
+      margin: 0 0 .28rem;
+      color: var(--subtle);
+      font-family: ui-monospace, monospace;
+      font-size: .72rem;
+    }
+
+    .chapter:is(:hover, [aria-current="true"]) { background: var(--veil); }
+    .chapter[aria-current="true"] { border-color: var(--prism); }
+    .chapter[aria-current="true"] time { color: var(--prism); }
+
+    footer {
+      padding-block: 1.15rem 1.7rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font: italic 1rem Georgia, serif;
+    }
+
+    @media (max-width: 52rem) {
+      .controls { grid-template-columns: 1fr; gap: 1.45rem; }
+    }
+
+    @media (max-width: 34rem) {
+      .wrap { width: calc(100% - 2rem); }
+      .masthead { padding-block: .55rem; gap: .75rem; }
+      .back { gap: .4rem; letter-spacing: .09em; }
+      .edition { font-size: .68rem; letter-spacing: .06em; }
+      .intro { display: block; padding-block: 1.8rem 1.2rem; }
+      .intro p { margin-top: .78rem; max-width: none; text-align: left; }
+      .chapters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .light { inset-inline: -2%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .light { transform: none; transition: none; }
+      video { transition: none; }
+    }
+
+    @media (forced-colors: active) {
+      .option input { appearance: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead wrap">
+    <a class="back" href="../../#work/prism-tide"><span aria-hidden="true">&larr;</span> Cinematic Atlas</a>
+    <span class="edition">Sensory screening</span>
+  </header>
+  <main class="wrap">
+    <header class="intro">
+      <h1>Prism Tide</h1>
+      <p>A flight through crystal arches and drifting light.</p>
+    </header>
+    <div class="stage" id="stage" data-light="off">
+      <div class="light" aria-hidden="true"></div>
+      <video id="film" aria-label="Prism Tide, a cinematic short with an instrumental score" controls playsinline preload="metadata" poster="../../media/prism-tide.webp" src="../../media/Prism-Tide.mp4">
+        <track kind="captions" label="English" src="../../media/prism-tide.vtt" srclang="en">
+        <a href="../../media/Prism-Tide.mp4">Download Prism Tide</a>
+      </video>
+    </div>
+    <p class="screen-error" id="screen-error" hidden>Playback is unavailable here. <a href="../../media/Prism-Tide.mp4">Open the MP4.</a></p>
+    <div class="controls" id="controls" hidden>
+      <section aria-labelledby="options-title">
+        <h2 id="options-title">Optional effects</h2>
+        <div class="options">
+          <label class="option"><input type="checkbox" id="ambient" autocomplete="off"> Ambient light</label>
+          <label class="option"><input type="checkbox" id="touch" autocomplete="off" aria-describedby="touch-note" disabled> Vibration</label>
+        </div>
+        <p class="note" id="touch-note">Effects follow the film as it plays.</p>
+      </section>
+      <section aria-labelledby="chapters-title">
+        <h2 id="chapters-title">Chapters</h2>
+        <ol class="chapters" id="chapters"></ol>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap">© 2026 Dr. Josh ‘JT’ Thomas</footer>
+  <script>
+    const chapters = [
+      { time: 0, name: "Glasswater", color: "#e6a68c", drift: "-2%", lift: "1%", pulse: 36 },
+      { time: 6, name: "The First Arch", color: "#ffdca0", drift: "3%", lift: "-1%", pulse: [32, 45, 22] },
+      { time: 12, name: "Blue Hour", color: "#65abec", drift: "-3%", lift: "-2%", pulse: 40 },
+      { time: 18, name: "Prism Tide", color: "#d5a7ff", drift: "2%", lift: "0%", pulse: [45, 65, 30] },
+      { time: 22, name: "Beyond the Gate", color: "#a2e8db", drift: "0%", lift: "-2%", pulse: 30 }
+    ];
+
+    const film = document.querySelector("#film");
+    const stage = document.querySelector("#stage");
+    const ambient = document.querySelector("#ambient");
+    const touch = document.querySelector("#touch");
+    const touchNote = document.querySelector("#touch-note");
+    const chapterList = document.querySelector("#chapters");
+    const canVibrate = typeof navigator.vibrate === "function";
+
+    touch.disabled = !canVibrate;
+    if (!canVibrate) {
+      touchNote.textContent = "Vibration is unavailable in this browser.";
+    }
+
+    const buttons = chapters.map(({ time, name }) => {
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      const timestamp = document.createElement("time");
+      button.className = "chapter";
+      button.type = "button";
+      timestamp.dateTime = "PT" + time + "S";
+      timestamp.textContent = "0:" + String(time).padStart(2, "0");
+      button.append(timestamp, document.createTextNode(name));
+      button.addEventListener("click", () => {
+        film.currentTime = time;
+        syncChapter(false);
+      });
+      item.append(button);
+      chapterList.append(item);
+      return button;
+    });
+
+    let active = -1;
+    let lastTime = 0;
+
+    function syncChapter(pulseOnPlayback) {
+      const now = film.currentTime;
+      const index = chapters.findLastIndex(({ time }) => now >= time);
+      const progressed = now > lastTime && now - lastTime < .7;
+      lastTime = now;
+
+      if (index < 0 || index === active) return;
+
+      buttons[active]?.removeAttribute("aria-current");
+      active = index;
+      buttons[active].setAttribute("aria-current", "true");
+
+      const chapter = chapters[active];
+      stage.style.setProperty("--glow", chapter.color);
+      stage.style.setProperty("--drift", chapter.drift);
+      stage.style.setProperty("--lift", chapter.lift);
+
+      if (pulseOnPlayback && progressed && !film.paused && !film.seeking) {
+        pulse(chapter.pulse);
+      }
+    }
+
+    function pulse(pattern) {
+      if (canVibrate && touch.checked && !document.hidden) navigator.vibrate(pattern);
+    }
+
+    ambient.addEventListener("change", () => {
+      stage.dataset.light = ambient.checked ? "on" : "off";
+    });
+
+    touch.addEventListener("change", () => {
+      if (!touch.checked && canVibrate) navigator.vibrate(0);
+    });
+
+    film.addEventListener("play", () => {
+      if (film.currentTime < .25) pulse(chapters[0].pulse);
+    });
+
+    film.addEventListener("pause", () => pulse(0));
+    film.addEventListener("seeking", () => syncChapter(false));
+    film.addEventListener("seeked", () => syncChapter(false));
+    film.addEventListener("timeupdate", () => syncChapter(true));
+    film.addEventListener("error", () => {
+      document.querySelector("#screen-error").hidden = false;
+    });
+
+    syncChapter(false);
+    document.querySelector("#controls").hidden = false;
+  </script>
+</body>
+</html>
