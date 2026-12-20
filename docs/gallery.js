@@ -152,6 +152,15 @@ function showWork(work, playNow) {
   document.querySelector("#viewer-title").textContent = work.title;
   document.querySelector("#viewer-summary").textContent = work.summary;
   document.querySelector("#open-original").href = work.src;
+  document.querySelector("#sensory-edition")?.remove();
+  if (localPath(work.experience) && work.experience.startsWith("experiences/")) {
+    const edition = el("p");
+    edition.id = "sensory-edition";
+    const link = el("a", "quiet-link", "Open the sensory edition");
+    link.href = work.experience;
+    edition.append(link);
+    document.querySelector("#open-original").before(edition);
+  }
   viewport.replaceChildren();
   chapterControls.replaceChildren();
   chapterControls.hidden = true;
