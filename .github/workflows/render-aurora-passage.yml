@@ -79,37 +79,45 @@ jobs:
           if ! command -v google-chrome >/dev/null; then
             "$atlas_python" -m playwright install --with-deps chromium
           fi
+          npx --yes serve@14.2.4 docs --listen tcp://127.0.0.1:8765 &
+          atlas_server=$!
+          trap 'kill "$atlas_server" 2>/dev/null || true' EXIT
+          atlas_url='http://127.0.0.1:8765/'
+          for attempt in {1..40}; do
+            curl -fsI "$atlas_url" >/dev/null && break
+            sleep 1
+          done
+          range_status=$(curl -fsS -o /dev/null -w '%{http_code}' -r 0-15 "$atlas_url/media/The-Aurora-Passage.mp4")
+          test "$range_status" = 206
           "$atlas_python" - <<'PY'
-          from functools import partial
-          from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
           import shutil
-          from threading import Thread
 
           from playwright.sync_api import expect, sync_playwright
 
-          handler = partial(SimpleHTTPRequestHandler, directory='docs')
-          with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server:
-              Thread(target=server.serve_forever, daemon=True).start()
-              url = f'http://127.0.0.1:{server.server_port}/'
-              with sync_playwright() as playwright:
-                  chrome = shutil.which('google-chrome')
-                  browser = playwright.chromium.launch(executable_path=chrome)
-                  page = browser.new_page(viewport={'width': 1440, 'height': 900})
-                  page.goto(url)
-                  page.get_by_role('button', name='Film stills').click()
-                  expect(page.get_by_role('link', name='Jade Narrows')).to_be_visible()
-                  page.get_by_role('link', name='Jade Narrows').click()
-                  page.wait_for_function("document.querySelector('dialog img')?.naturalWidth === 1280")
-                  page.keyboard.press('Escape')
-                  expect(page.get_by_role('dialog')).not_to_be_visible()
-                  page.goto(url + '#work/the-aurora-passage')
-                  page.get_by_role('button', name='Northern Lights').click()
-                  page.wait_for_function("document.querySelector('video')?.currentTime > 15.15")
-                  assert page.locator('video').evaluate('(video) => video.duration') == 24
-                  mobile = browser.new_page(viewport={'width': 390, 'height': 844},
-                                            is_mobile=True, has_touch=True)
-                  mobile.goto(url)
-                  assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth')
-                  expect(mobile.get_by_role('heading', name='The collection')).to_be_visible()
-                  browser.close()
+          url = 'http://127.0.0.1:8765/'
+          with sync_playwright() as playwright:
+              chrome = shutil.which('google-chrome')
+              browser = playwright.chromium.launch(executable_path=chrome)
+              page = browser.new_page(viewport={'width': 1440, 'height': 900})
+              page.goto(url)
+              page.get_by_role('button', name='Film stills').click()
+              expect(page.get_by_role('link', name='Jade Narrows')).to_be_visible()
+              page.get_by_role('link', name='Jade Narrows').click()
+              page.wait_for_function("document.querySelector('dialog img')?.naturalWidth === 1280")
+              page.keyboard.press('Escape')
+              expect(page.get_by_role('dialog')).not_to_be_visible()
+              page.get_by_role('link', name='Watch the film').click()
+              page.wait_for_function("document.querySelector('video')?.currentTime > 0.1")
+              assert page.locator('video').evaluate('(video) => video.duration') == 24
+              page.get_by_role('button', name='Northern Lights').click()
+              page.wait_for_function("document.querySelector('video')?.currentTime > 15.15")
+              mobile = browser.new_page(viewport={'width': 390, 'height': 844},
+                                        is_mobile=True, has_touch=True)
+              mobile.goto(url)
+              assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth')
+              expect(mobile.get_by_role('heading', name='The collection')).to_be_visible()
+              mobile.goto(url + '#work/the-aurora-passage')
+              expect(mobile.get_by_role('dialog')).to_be_visible()
+              assert mobile.locator('video').evaluate('(video) => video.paused')
+              browser.close()
           PY

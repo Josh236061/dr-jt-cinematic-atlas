@@ -115,6 +115,7 @@ function videoPlayer(work, playNow) {
   video.src = work.src;
   video.poster = work.thumbnail;
   video.controls = true;
+  video.preload = "metadata";
   video.playsInline = true;
   video.setAttribute("aria-label", work.title);
   if (work.captions) {
@@ -126,11 +127,16 @@ function videoPlayer(work, playNow) {
     video.append(captions);
   }
   if (Array.isArray(work.chapters) && work.chapters.length) {
+    let pendingSeek;
+    video.addEventListener("loadedmetadata", () => {
+      if (pendingSeek !== undefined) video.currentTime = pendingSeek;
+    }, { once: true });
     for (const chapter of work.chapters) {
       const button = el("button", "", chapter.title);
       button.type = "button";
       button.addEventListener("click", () => {
-        video.currentTime = chapter.second;
+        if (video.readyState) video.currentTime = chapter.second;
+        else pendingSeek = chapter.second;
         video.play().catch(() => {});
       });
       chapterControls.append(button);
