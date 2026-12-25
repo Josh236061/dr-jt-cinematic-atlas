@@ -190,28 +190,30 @@ def position(second):
     x = .72 * math.sin(fraction * 1.85 + chapter * .53)
     craft = np.array((x, .151 + .049 * math.sin(second * 2.0), z), dtype=np.float32)
     if chapter == 0:
-        eye = craft + (5.2 - 3.0 * fraction, 2.72 - .90 * fraction, 6.05 + .45 * fraction)
-        target = craft + (-.28 + .40 * fraction, 1.18, -2.0)
+        eye = craft + (5.7 - 3.7 * fraction, 2.90 - 1.05 * fraction, 6.15 + .45 * fraction)
+        target = craft + (-.28 + .40 * fraction, 1.25, -2.0)
     elif chapter == 1:
-        eye = craft + (-3.85 - 1.00 * fraction, 3.16 + .45 * fraction, 5.72 - .55 * fraction)
-        target = craft + (.65 - .39 * fraction, 1.24, -2.58)
+        eye = craft + (-3.45 - 1.00 * fraction, 3.35 + 1.23 * fraction, 5.68 - .55 * fraction)
+        target = craft + (.65 - .49 * fraction, 1.21, -2.58)
     else:
-        eye = craft + (3.55 - 2.07 * fraction, 1.84 + .71 * fraction, 9.7 + .80 * fraction)
-        target = craft + (-.18 + .81 * fraction, 3.10 + .34 * fraction, -2.50)
+        rise = fraction * fraction * (3. - 2. * fraction)
+        eye = craft + (3.6 - 2.45 * rise, 1.63 + 1.45 * rise, 8.6 + 2.0 * rise)
+        target = craft + (-.35 + .85 * rise, 2.55 + 1.43 * rise, -2.50)
     return chapter, craft, eye, target
 
 
 def sail(canvas, transform, height, fore, aft, color, blink):
     seam = (.91, .66, .40)
-    rows = 8
-    columns = 8
+    rows = 14
+    columns = 18
 
     def at(u, v):
         sail_length = (1.0 - u) * (aft - fore)
         y = .43 + (height - .43) * u + .13 * math.sin(math.pi * v) * (1.0 - u)
         z = fore + sail_length * v - u * .26
-        x = .055 - .23 * math.sin(math.pi * v) * math.sin(math.pi * (u * .74 + .09))
-        return transform((x + blink * u * v, y, z))
+        x = .055 - .27 * math.sin(math.pi * v) * math.sin(math.pi * (u * .74 + .09))
+        flutter = blink * v * v * (.24 + .76 * u) * math.sin(8.8 * u + 4.1 * v)
+        return transform((x + blink * u * v + flutter, y, z))
 
     for row in range(rows):
         for col in range(columns):
@@ -264,8 +266,17 @@ def travelers(second, center, chapter):
     mesh.tri(move((0., 2.025, -.74)), move((.14, 2.00, -.47)),
              move((0., 1.91, -.73)), (.89, .23, .31), 2.)
     for side in (-1., 1.):
-        mesh.quad(move((.325 * side, .07, .12)), move((.319 * side, .076, .31)),
-                  move((.312 * side, .17, .31)), move((.360 * side, .167, .12)), (.99, .71, .29), 4.)
+        mesh.quad(move((.325 * side, .08, .12)), move((.319 * side, .09, .23)),
+                  move((.312 * side, .18, .23)), move((.360 * side, .167, .12)), (.99, .71, .29), 5.)
+        for start, end in (
+            ((0., 2.03, -.73), (.33 * side, .31, .23)),
+            ((0., 1.44, .04), (.23 * side, .31, .81)),
+        ):
+            x0, y0, z0 = start
+            x1, y1, z1 = end
+            mesh.quad(move((x0 - .008, y0, z0)), move((x0 + .008, y0, z0)),
+                      move((x1 + .008, y1, z1)), move((x1 - .008, y1, z1)),
+                      (.38, .26, .16), 3.)
 
     # A small flock provides a moving reference for the scale of the straits.
     for n in range(7):

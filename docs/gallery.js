@@ -14,6 +14,7 @@ const categories = {
   graphic: "Dynamic graphics",
   still: "Film stills",
 };
+const mediaRevision = document.documentElement.dataset.mediaRevision;
 let works = [];
 let openingLink;
 let previousHash = "";
@@ -38,6 +39,10 @@ function playable(work) {
     && (!work.cover || localPath(work.cover)) && (!work.captions || localPath(work.captions));
 }
 
+function assetUrl(path) {
+  return mediaRevision ? path + "?v=" + encodeURIComponent(mediaRevision) : path;
+}
+
 function durationLabel(seconds) {
   const minutes = Math.floor(seconds / 60);
   return [minutes, Math.floor(seconds % 60).toString().padStart(2, "0")].join(":");
@@ -46,12 +51,12 @@ function durationLabel(seconds) {
 function card(work) {
   const article = el("article", "work");
   const link = el("a", "work-link");
-  link.href = work.src;
+  link.href = assetUrl(work.src);
   link.dataset.work = work.id;
   link.setAttribute("aria-label", work.title);
   const artwork = el("div", "work-media");
   const image = el("img");
-  image.src = work.thumbnail;
+  image.src = assetUrl(work.thumbnail);
   image.alt = work.alt || "";
   image.loading = "lazy";
   image.width = work.width || 1280;
@@ -96,13 +101,13 @@ function updateFeature(work) {
   const title = document.querySelector("#hero-title");
   const cover = document.querySelector("#hero-cover");
   const kicker = document.querySelector("#hero-kicker");
-  cover.src = work.cover || work.thumbnail;
+  cover.src = assetUrl(work.cover || work.thumbnail);
   title.textContent = (work.heroTitle || work.title) + (work.heroEmphasis ? " " : "");
   if (work.heroEmphasis) title.append(el("em", "", work.heroEmphasis));
   kicker.textContent = work.label;
   if (work.seconds) kicker.append(el("span"), document.createTextNode(work.seconds + " seconds"));
   document.querySelector("#hero-summary").textContent = work.summary;
-  link.href = work.src;
+  link.href = assetUrl(work.src);
   link.dataset.work = work.id;
   const verb = work.category === "film" ? "Watch the film" : work.mode === "video" ? "Play artwork" : "Open artwork";
   const icon = el("span", "play-mark");
@@ -112,8 +117,8 @@ function updateFeature(work) {
 
 function videoPlayer(work, playNow) {
   const video = el("video");
-  video.src = work.src;
-  video.poster = work.thumbnail;
+  video.src = assetUrl(work.src);
+  video.poster = assetUrl(work.thumbnail);
   video.controls = true;
   video.preload = "metadata";
   video.playsInline = true;
@@ -151,7 +156,7 @@ function showWork(work, playNow) {
   selectedId = work.id;
   document.querySelector("#viewer-title").textContent = work.title;
   document.querySelector("#viewer-summary").textContent = work.summary;
-  document.querySelector("#open-original").href = work.src;
+  document.querySelector("#open-original").href = assetUrl(work.src);
   document.querySelector("#sensory-edition")?.remove();
   if (localPath(work.experience) && work.experience.startsWith("experiences/")) {
     const edition = el("p");
@@ -175,7 +180,7 @@ function showWork(work, playNow) {
     viewport.append(experience);
   } else {
     const image = el("img");
-    image.src = work.src;
+    image.src = assetUrl(work.src);
     image.alt = work.alt;
     viewport.append(image);
   }
@@ -224,6 +229,7 @@ async function start() {
     const catalogUrl = new URL("catalog.json", document.baseURI);
     const featureInPage = document.querySelector("#hero-watch").dataset.work;
     if (featureInPage) catalogUrl.searchParams.set("featured", featureInPage);
+    if (mediaRevision) catalogUrl.searchParams.set("v", mediaRevision);
     const response = await fetch(catalogUrl, { cache: "no-cache" });
     if (!response.ok) return;
     const catalog = await response.json();

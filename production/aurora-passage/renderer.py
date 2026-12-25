@@ -102,6 +102,15 @@ class Render:
             "GenVertexArrays": (None, I, C.POINTER(U)), "BindVertexArray": (None, U),
             "EnableVertexAttribArray": (None, U), "VertexAttribPointer": (None, U, I, U, B, I, V),
             "Viewport": (None, I, I, I, I), "Enable": (None, U), "Disable": (None, U),
+            "ClearColor": (None, F, F, F, F),
+            "GenFramebuffers": (None, I, C.POINTER(U)), "BindFramebuffer": (None, U, U),
+            "GenTextures": (None, I, C.POINTER(U)), "BindTexture": (None, U, U),
+            "TexImage2D": (None, U, I, I, I, I, I, U, U, V),
+            "TexParameteri": (None, U, U, I),
+            "FramebufferTexture2D": (None, U, U, U, U, I),
+            "GenRenderbuffers": (None, I, C.POINTER(U)), "BindRenderbuffer": (None, U, U),
+            "RenderbufferStorage": (None, U, U, I, I), "FramebufferRenderbuffer": (None, U, U, U, U),
+            "CheckFramebufferStatus": (U, U),
             "Clear": (None, U), "DrawArrays": (None, U, I, I),
             "ReadPixels": (None, I, I, I, I, U, U, V),
         }
@@ -116,6 +125,30 @@ class Render:
         self.empty = U()
         self.GenVertexArrays(1, C.byref(self.empty))
         self.moving = self.upload(np.zeros(10, dtype=np.float32), mode=0x88E0)
+        self.reflection_width = max(1, width // 2)
+        self.reflection_height = max(1, height // 2)
+        self.reflection_buffer, self.reflection_texture, self.reflection_depth = self.make_reflection_buffer()
+
+    def make_reflection_buffer(self):
+        """Allocate the half-resolution, mirrored camera pass used by the water."""
+        target, texture, depth = U(), U(), U()
+        self.GenFramebuffers(1, C.byref(target))
+        self.BindFramebuffer(0x8D40, target)
+        self.GenTextures(1, C.byref(texture))
+        self.BindTexture(0x0DE1, texture)
+        self.TexImage2D(0x0DE1, 0, 0x8058, self.reflection_width, self.reflection_height,
+                        0, 0x1908, 0x1401, None)
+        for parameter, value in ((0x2800, 0x2601), (0x2801, 0x2601), (0x2802, 0x812F), (0x2803, 0x812F)):
+            self.TexParameteri(0x0DE1, parameter, value)
+        self.FramebufferTexture2D(0x8D40, 0x8CE0, 0x0DE1, texture, 0)
+        self.GenRenderbuffers(1, C.byref(depth))
+        self.BindRenderbuffer(0x8D41, depth)
+        self.RenderbufferStorage(0x8D41, 0x81A5, self.reflection_width, self.reflection_height)
+        self.FramebufferRenderbuffer(0x8D40, 0x8D00, 0x8D41, depth)
+        if self.CheckFramebufferStatus(0x8D40) != 0x8CD5:
+            raise RuntimeError("Could not allocate the water reflection pass.")
+        self.BindFramebuffer(0x8D40, 0)
+        return target, texture, depth
 
     def compiler_log(self, subject, getter):
         buffer = C.create_string_buffer(2048)
@@ -172,6 +205,21 @@ class Render:
             self.VertexAttribPointer(location, size, 0x1406, 0, 40, V(offset))
         return array, buffer, data.size // 10
 
+    def draw_objects(self, camera, chapter, scene, traveler_vertices):
+        self.UseProgram(self.objects)
+        self.camera(self.objects, *camera)
+        for name, value in (("rock", scene.rock), ("grass", scene.grass), ("sand", scene.sand),
+                            ("sunTint", scene.sun_tint), ("mist", scene.mist),
+                            ("sun", unit(scene.sun))):
+            self.vector(self.objects, name, value)
+        self.Uniform1i(self.uniform(self.objects, "chapter"), chapter)
+        array, _, num_vertices = self.object_arrays[chapter]
+        self.BindVertexArray(array)
+        self.DrawArrays(4, 0, num_vertices)
+        array, _, _ = self.moving
+        self.BindVertexArray(array)
+        self.DrawArrays(4, 0, traveler_vertices)
+
     def frame(self, second):
         chapter, craft, eye, target = position(second)
         scene = SCENES[chapter]
@@ -180,6 +228,22 @@ class Render:
         forward = unit(target - eye)
         right = unit(np.cross(forward, (0., 1., 0.)))
         up = unit(np.cross(right, forward))
+        people = travelers(second, craft, chapter)
+        _, buffer, _ = self.moving
+        self.BindBuffer(0x8892, buffer)
+        self.BufferData(0x8892, people.nbytes, people.ctypes.data, 0x88E0)
+        traveler_vertices = people.size // 10
+
+        self.BindFramebuffer(0x8D40, self.reflection_buffer)
+        self.Viewport(0, 0, self.reflection_width, self.reflection_height)
+        self.ClearColor(0., 0., 0., 0.)
+        self.Clear(0x00004000 | 0x00000100)
+        self.Enable(0x0B71)
+        mirror = np.array((1., -1., 1.))
+        self.draw_objects((eye * mirror, forward * mirror, right * mirror, up * mirror),
+                          chapter, scene, traveler_vertices)
+        self.BindFramebuffer(0x8D40, 0)
+        self.Viewport(0, 0, self.width, self.height)
 
         self.Clear(0x00004000 | 0x00000100)
         self.Disable(0x0B71)
@@ -192,27 +256,14 @@ class Render:
             self.vector(self.sky, name, value)
         self.Uniform1f(self.uniform(self.sky, "clock"), second)
         self.Uniform1i(self.uniform(self.sky, "chapter"), chapter)
+        self.Uniform1i(self.uniform(self.sky, "reflectionMap"), 0)
+        self.BindTexture(0x0DE1, self.reflection_texture)
         self.Uniform2f(self.uniform(self.sky, "boat"), craft[0], craft[2])
         self.BindVertexArray(self.empty)
         self.DrawArrays(4, 0, 3)
 
         self.Enable(0x0B71)
-        self.UseProgram(self.objects)
-        self.camera(self.objects, eye, forward, right, up)
-        for name, value in (("rock", scene.rock), ("grass", scene.grass), ("sand", scene.sand),
-                            ("sunTint", scene.sun_tint), ("mist", scene.mist),
-                            ("sun", unit(scene.sun))):
-            self.vector(self.objects, name, value)
-        self.Uniform1i(self.uniform(self.objects, "chapter"), chapter)
-        array, _, num_vertices = self.object_arrays[chapter]
-        self.BindVertexArray(array)
-        self.DrawArrays(4, 0, num_vertices)
-        people = travelers(second, craft, chapter)
-        array, buffer, _ = self.moving
-        self.BindVertexArray(array)
-        self.BindBuffer(0x8892, buffer)
-        self.BufferData(0x8892, people.nbytes, people.ctypes.data, 0x88E0)
-        self.DrawArrays(4, 0, people.size // 10)
+        self.draw_objects((eye, forward, right, up), chapter, scene, traveler_vertices)
 
         self.ReadPixels(0, 0, self.width, self.height, 0x1908, 0x1401, self.framebuffer.ctypes.data)
         return np.ascontiguousarray(self.framebuffer[::-1, :, :3])

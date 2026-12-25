@@ -51,7 +51,7 @@ h1, h2, h3 { font: 400 1em/1 var(--display); margin: 0; }
 .site-header { border-bottom: 1px solid var(--rule); }
 .header-inner { min-height: 70px; display: flex; align-items: center; justify-content: space-between; gap: 30px; }
 .brand { display: inline-flex; align-items: center; gap: 13px; white-space: nowrap; text-transform: uppercase; font-size: 13px; letter-spacing: .17em; }
-.brand small { margin-left: 8px; color: var(--muted); font-size: 10px; letter-spacing: .11em; }
+.brand small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; letter-spacing: .045em; text-transform: none; }
 .compass {
   width: 24px; height: 24px; color: var(--gold); display: inline-grid; place-items: center;
   flex: 0 0 24px; border: 1px solid currentColor; border-radius: 50%;
@@ -136,7 +136,6 @@ dialog::backdrop { background: #080911e8; }
 
 @media (max-width: 950px) {
   .shell { width: calc(100% - 56px); }
-  .brand small { display: none; }
   .hero-picture { width: 88%; }
   .hero::after { background: linear-gradient(90deg, #100f1d 0%, #100f1d 9%, rgba(16,15,29,.65) 38%, transparent 95%); }
   .work-line h3 { font-size: 25px; }
@@ -146,6 +145,7 @@ dialog::backdrop { background: #080911e8; }
   .shell { width: calc(100% - 36px); }
   .header-inner { min-height: 61px; gap: 10px; }
   .brand { font-size: 10px; gap: 7px; letter-spacing: .11em; }
+  .brand small { font-size: 9px; letter-spacing: 0; }
   .compass { width: 20px; height: 20px; flex-basis: 20px; }
   nav { gap: 14px; font-size: 13px; }
   .repository { display: none; }

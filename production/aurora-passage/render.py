@@ -8,16 +8,18 @@ import tempfile
 import time
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 from renderer import Render
 from scenes import DURATION
 from score import save_score
 
-AUTHOR = "Dr. Josh ‘JT’ Thomas"
+AUTHOR = "Fear1ess Amb1t1on Productions"
 TITLE = "The Aurora Passage"
 YEAR = 2026
-SCRIPT = Path(os.environ.get("ATLAS_SCRIPT_FONT", "/usr/share/fonts/opentype/urw-base35/Z003-MediumItalic.otf"))
+SYSTEM_SCRIPT = Path("/usr/share/fonts/opentype/urw-base35/Z003-MediumItalic.otf")
+CAVEAT = Path("/usr/share/fonts/truetype/artifacts/caveat/Caveat_700Bold.ttf")
+SCRIPT = Path(os.environ.get("ATLAS_SCRIPT_FONT", str(SYSTEM_SCRIPT if SYSTEM_SCRIPT.exists() else CAVEAT)))
 SERIF = Path(os.environ.get("ATLAS_TITLE_FONT",
                            "/usr/share/fonts/truetype/artifacts/cormorant-garamond/CormorantGaramond_400Regular.ttf"))
 MONO = Path(os.environ.get("ATLAS_MONO_FONT",
@@ -26,10 +28,10 @@ MONO = Path(os.environ.get("ATLAS_MONO_FONT",
 
 def make_stamp(width, height):
     unit = width / 1280
-    signature = ImageFont.truetype(str(SCRIPT), round(48 * unit))
+    signature = ImageFont.truetype(str(SCRIPT), round(43 * unit))
     small = ImageFont.truetype(str(MONO), round(13 * unit))
     x, y = np.meshgrid(np.linspace(0., 1., width), np.linspace(0., 1., height))
-    opacity = Image.fromarray((139. * np.clip((x - .54) / .44, 0., 1.)
+    opacity = Image.fromarray((139. * np.clip((x - .43) / .55, 0., 1.)
                                * np.clip((y - .78) / .21, 0., 1.)).astype(np.uint8))
     stamp = Image.new("RGBA", (width, height), (4, 8, 23, 0))
     stamp.putalpha(opacity)
@@ -72,7 +74,7 @@ def make_title(width, height):
 
 
 def signed(frame, stamp, title=None, title_opacity=0.):
-    signed_frame = Image.alpha_composite(Image.fromarray(frame).convert("RGBA"), stamp)
+    signed_frame = Image.alpha_composite(frame.convert("RGBA"), stamp)
     if title is not None and title_opacity > 0.:
         layer = title.copy()
         layer.putalpha(layer.getchannel("A").point(lambda value: round(value * title_opacity)))
@@ -85,11 +87,28 @@ def smoothstep(a, b, t):
     return value * value * (3. - 2. * value)
 
 
+def lit_frame(renderer, second):
+    frame = Image.fromarray(renderer.frame(second))
+    # Let sea fog bridge each cut while keeping its original sound and chapter time.
+    for cut in (7.5, 15.):
+        if cut - .36 < second < cut + .36:
+            outgoing = frame if second < cut else Image.fromarray(renderer.frame(cut - 1. / 48.))
+            incoming = frame if second >= cut else Image.fromarray(renderer.frame(cut))
+            frame = Image.blend(outgoing, incoming, smoothstep(cut - .36, cut + .36, second))
+            break
+    bloom_size = (max(1, frame.width // 4), max(1, frame.height // 4))
+    highlights = frame.resize(bloom_size, Image.Resampling.BOX).point(
+        lambda value: max(0, round((value - 145) * .61)))
+    glow = highlights.filter(ImageFilter.GaussianBlur(max(1., frame.width / 270.)))
+    glow = glow.resize(frame.size, Image.Resampling.BILINEAR)
+    return ImageChops.screen(frame, glow)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="Folder for the finished MP4 and three WebP frames")
-    parser.add_argument("--width", type=int, default=1280)
-    parser.add_argument("--height", type=int, default=720)
+    parser.add_argument("--width", type=int, default=1600)
+    parser.add_argument("--height", type=int, default=900)
     parser.add_argument("--fps", type=int, default=24)
     parser.add_argument("--stills", action="store_true", help="Render gallery stills and omit the film")
     parser.add_argument("--sample", type=float, help="Render one signed sample PNG at the given second")
@@ -105,13 +124,13 @@ def main():
     stamp = make_stamp(width, height)
     title = make_title(width, height)
     if args.sample is not None:
-        signed(renderer.frame(args.sample), stamp, title, float(.65 < args.sample < 3.65)).save(
+        signed(lit_frame(renderer, args.sample), stamp, title, float(.65 < args.sample < 3.65)).save(
             args.output / "sample.png")
         return
 
     for name, second in (("ember-coast", 4.65), ("jade-narrows", 10.8), ("aurora-passage", 20.9),
                          ("passage-film", 16.5)):
-        signed(renderer.frame(second), stamp).save(args.output / f"{name}.webp", quality=88, method=6)
+        signed(lit_frame(renderer, second), stamp).save(args.output / f"{name}.webp", quality=88, method=6)
     if args.stills:
         return
 
@@ -123,7 +142,8 @@ def main():
         command = [
             "ffmpeg", "-hide_banner", "-loglevel", "warning", "-y", "-f", "rawvideo",
             "-pixel_format", "rgb24", "-video_size", f"{width}x{height}", "-framerate", str(fps),
-            "-i", "pipe:0", "-i", str(score), "-c:v", "libx264", "-preset", "fast", "-crf", "21",
+            "-i", "pipe:0", "-i", str(score), "-c:v", "libx264", "-preset", "fast", "-crf", "20",
+            "-maxrate", "3200k", "-bufsize", "3200k",
             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart",
             "-metadata", f"title={TITLE}", "-metadata", f"artist={AUTHOR}",
             "-metadata", f"copyright=© {YEAR} {AUTHOR}", "-shortest", str(staging),
@@ -134,7 +154,7 @@ def main():
             for frame in range(round(DURATION * fps)):
                 second = frame / fps
                 opacity = smoothstep(.36, .98, second) * (1. - smoothstep(3.20, 4.15, second))
-                image = signed(renderer.frame(second), stamp, title, opacity)
+                image = signed(lit_frame(renderer, second), stamp, title, opacity)
                 ffmpeg.stdin.write(image.tobytes())
                 if frame % (fps * 4) == 0:
                     print(f"{second:05.2f}s rendered in {time.monotonic() - started:.1f}s", flush=True)

@@ -1,10 +1,10 @@
 # Cinematic Atlas
 
-Original, code-built films and moving artwork credited to Dr. Josh ‘JT’ Thomas.
+Original, code-built films and moving artwork credited to Fear1ess Amb1t1on Productions.
 
 ## The Aurora Passage
 
-The first release is a 24-second 3D film. A sailcraft crosses Ember Coast, Jade Narrows and an aurora-lit sea. The program generates its terrain, sailcraft, water, skies, camera paths and instrumental score. The finished video and stills carry the signature `Dr. Josh ‘JT’ Thomas` on the bottom right.
+The first release is a 24-second 3D film. A sailcraft crosses Ember Coast, Jade Narrows and an aurora-lit sea. The program generates its terrain, sailcraft, water, skies, camera paths and instrumental score. The 1600 × 900 remaster adds a mirrored camera pass for animated water reflections, richer cloud and aurora lighting, and softer transitions between its three scenes. The finished video and stills carry the signature `Fear1ess Amb1t1on Productions` on the bottom right.
 
 [Watch or download the premiere](docs/media/The-Aurora-Passage.mp4).
 
@@ -25,7 +25,7 @@ python3 -m pip install numpy Pillow
 python3 production/aurora-passage/render.py docs/media
 ```
 
-The command writes H.264 video with stereo AAC audio and four signed WebP frames. Use `--stills` for stills only or `--sample 10.8` for one signed PNG at a given timestamp.
+The command writes 1600 × 900 H.264 video with stereo AAC audio and four signed WebP frames. Use `--stills` for stills only or `--sample 10.8` for one signed PNG at a given timestamp.
 
 ## Add a release
 
@@ -43,4 +43,4 @@ Add a signed thumbnail, summary, alternative text and the credit to each catalog
 
 ## Credits and rights
 
-Signature and presentation credit © 2026 Dr. Josh ‘JT’ Thomas. All rights reserved in the protectable artwork and code. The film and score were produced with AI assistance. Third-party fonts retain their own licenses in [docs/fonts](docs/fonts).
+Signature and presentation credit © 2026 Fear1ess Amb1t1on Productions. All rights reserved in the protectable artwork and code. The film and score were produced with AI assistance. Third-party fonts retain their own licenses in [docs/fonts](docs/fonts).

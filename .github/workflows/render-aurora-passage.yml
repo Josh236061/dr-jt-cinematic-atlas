@@ -103,10 +103,15 @@ jobs:
               page.get_by_role('button', name='Film stills').click()
               expect(page.get_by_role('link', name='Jade Narrows')).to_be_visible()
               page.get_by_role('link', name='Jade Narrows').click()
-              page.wait_for_function("document.querySelector('dialog img')?.naturalWidth === 1280")
+              page.wait_for_function("document.querySelector('dialog img')?.naturalWidth === 1600")
               page.keyboard.press('Escape')
               expect(page.get_by_role('dialog')).not_to_be_visible()
-              page.get_by_role('link', name='Watch the film').click()
+              page.get_by_role('button', name='Cinematic films').click()
+              page.get_by_role('link', name='The Aurora Passage').click()
+              page.wait_for_function("document.querySelector('video')?.readyState >= 1")
+              film = page.locator('video')
+              assert film.evaluate('(video) => video.videoWidth') == 1600
+              film.evaluate('(video) => video.play()')
               page.wait_for_function("document.querySelector('video')?.currentTime > 0.1")
               assert page.locator('video').evaluate('(video) => video.duration') == 24
               page.get_by_role('button', name='Northern Lights').click()

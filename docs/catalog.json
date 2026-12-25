@@ -22,7 +22,7 @@
       "width": 1280,
       "height": 720,
       "seconds": 26,
-      "credit": "Dr. Josh ‘JT’ Thomas",
+      "credit": "Fear1ess Amb1t1on Productions",
       "chapters": [
         {
           "title": "Glasswater",
@@ -62,10 +62,10 @@
       "thumbnail": "media/passage-film.webp",
       "cover": "media/aurora-passage.webp",
       "captions": "media/aurora-passage.vtt",
-      "width": 1280,
-      "height": 720,
+      "width": 1600,
+      "height": 900,
       "seconds": 24,
-      "credit": "Dr. Josh ‘JT’ Thomas",
+      "credit": "Fear1ess Amb1t1on Productions",
       "chapters": [
         {
           "title": "Ember Coast",
@@ -92,9 +92,9 @@
       "alt": "Peach sunlight reflects in deep blue water between violet islands",
       "src": "media/ember-coast.webp",
       "thumbnail": "media/ember-coast.webp",
-      "width": 1280,
-      "height": 720,
-      "credit": "Dr. Josh ‘JT’ Thomas"
+      "width": 1600,
+      "height": 900,
+      "credit": "Fear1ess Amb1t1on Productions"
     },
     {
       "id": "jade-narrows",
@@ -107,9 +107,9 @@
       "alt": "A sailcraft passes between steep green cliffs on turquoise water",
       "src": "media/jade-narrows.webp",
       "thumbnail": "media/jade-narrows.webp",
-      "width": 1280,
-      "height": 720,
-      "credit": "Dr. Josh ‘JT’ Thomas"
+      "width": 1600,
+      "height": 900,
+      "credit": "Fear1ess Amb1t1on Productions"
     }
   ]
 }
