@@ -3,6 +3,41 @@
   "featured": "prism-tide",
   "works": [
     {
+      "id": "star-of-the-winter-grove",
+      "release": 3,
+      "date": "2026-12-25",
+      "category": "film",
+      "mode": "video",
+      "label": "Christmas short film",
+      "title": "Star of the Winter Grove",
+      "heroTitle": "Star of the",
+      "heroEmphasis": "Winter Grove",
+      "summary": "A camera glides through crystal arches above a frozen stream to a snowy grove, where a golden star lights up the Christmas tree.",
+      "alt": "A golden star lights a Christmas tree beyond crystalline arches in a snow-covered grove",
+      "src": "media/Star-of-the-Winter-Grove.mp4",
+      "thumbnail": "media/star-of-the-winter-grove.webp",
+      "cover": "media/star-of-the-winter-grove-cover.webp",
+      "captions": "media/star-of-the-winter-grove.vtt",
+      "width": 1600,
+      "height": 900,
+      "seconds": 26,
+      "credit": "Fear1ess Amb1t1on Productions",
+      "chapters": [
+        {
+          "title": "The Frozen Approach",
+          "second": 0
+        },
+        {
+          "title": "Lights in the Pines",
+          "second": 6.4
+        },
+        {
+          "title": "The Christmas Star",
+          "second": 14.8
+        }
+      ]
+    },
+    {
       "id": "prism-tide",
       "release": 2,
       "date": "2026-12-20",
